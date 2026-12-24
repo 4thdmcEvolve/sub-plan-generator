@@ -83,7 +83,8 @@ const renderResult = (text) =>
         </div>
       );
     }
-    if (/^\d+\.\s/.test(t)) {
+    // Section titles are numbered AND all caps; numbered steps are not titles.
+    if (/^\d+\.\s[^a-z]+$/.test(t)) {
       return (
         <div key={i} style={{ fontWeight: 800, fontSize: 14, color: NAVY, borderLeft: `4px solid ${GOLD}`, paddingLeft: 12, margin: "16px 0 6px" }}>
           {t.replace(/\*\*/g, "")}
@@ -101,10 +102,15 @@ const renderResult = (text) =>
     return <div key={i} style={{ fontSize: 14, color: "#444", lineHeight: 1.75, margin: "3px 0" }}>{t.replace(/\*\*/g, "")}</div>;
   });
 
+// Emergency info is safety-critical, so the app prints the teacher's own words
+// at the top of the plan instead of relying on the AI to include them.
+const withEmergency = (plan, info) =>
+  info.trim() ? `**EMERGENCY / CRITICAL INFO**\n${info.trim()}\n\n${plan}` : plan;
+
 const cleanForCopy = (text) =>
   text
     .replace(/\*\*/g, "")
-    .replace(/^#+\s*/gm, "")
+    .replace(/^#{1,3}\s+/gm, "")
     .replace(/^\s*[-•]\s*/gm, "• ")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
@@ -158,7 +164,7 @@ function App() {
     if (activities.length) contextLines.push(`Preferred Activities: ${activities.join(", ")}`);
     if (iepStudents) contextLines.push(`IEP / Accommodation Notes: ${iepStudents}`);
     if (specialNotes) contextLines.push(`Class Notes: ${specialNotes}`);
-    if (emergencyInfo) contextLines.push(`Emergency Info: ${emergencyInfo}`);
+    if (emergencyInfo.trim()) contextLines.push(`Emergency Info: ${emergencyInfo}`);
     if (seatingChart) contextLines.push("Seating chart will be attached.");
 
     return `You are an experienced teacher writing a CONCISE, practical substitute teacher plan.
@@ -171,7 +177,9 @@ WHAT YOU CAN AND CANNOT ADD:
 WHAT THE TEACHER PROVIDED:
 ${contextLines.join("\n")}
 
-OUTPUT — exactly these 9 sections, no more no less:
+${emergencyInfo.trim()
+  ? 'The Emergency Info above is printed automatically at the TOP of the plan under "EMERGENCY / CRITICAL INFO". Do NOT write a separate emergency section. If the schedule or instructions mention it, say "see Emergency info at the top".\n\n'
+  : ""}OUTPUT — exactly these 9 sections, no more no less:
 
 1. WELCOME NOTE TO SUB
 Write 2-3 sentences in the TEACHER'S OWN VOICE — first person, as if the teacher is writing the note themselves. Use "I" not "the teacher." Examples: "Thank you for covering my class today. My students are working on..." or "Thanks for stepping in! Today my students are..." Do NOT write in third person. Do NOT refer to "the teacher" — you ARE the teacher writing this.
@@ -247,7 +255,7 @@ WRITING RULES:
       }
       const text = (json.content || []).filter(b => b.type === "text").map(b => b.text).join("");
       if (!text) { setError("Nothing returned. Try again."); return; }
-      setResult(text);
+      setResult(withEmergency(text, emergencyInfo));
     } catch (e) {
       setError("Request failed: " + e.message);
     } finally {
