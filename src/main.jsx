@@ -518,7 +518,7 @@ WRITING RULES:
               <div style={{ marginBottom: 14 }}>
                 <Label text="IEP / Accommodation Notes" />
                 <textarea value={iepStudents} onChange={handleCapped(setIepStudents, LIMITS.iep)}
-                  placeholder="e.g. Marcus has IEP — extended time. Aisha leaves for resource room at 10am..."
+                  placeholder="Use initials, not names. e.g. M.T. gets extended time. A.J. leaves for the resource room at 10am..."
                   rows={3} style={{ ...inp(), resize: "vertical", lineHeight: 1.5 }} />
                 <CharCount current={iepStudents.length} max={LIMITS.iep} />
               </div>
@@ -526,7 +526,7 @@ WRITING RULES:
               <div style={{ marginBottom: 14 }}>
                 <Label text="Emergency / Critical Info" />
                 <textarea value={emergencyInfo} onChange={handleCapped(setEmergencyInfo, LIMITS.emergency)}
-                  placeholder="e.g. Fire drill at 10:15. Nurse pass for Jordan..."
+                  placeholder="e.g. Fire drill at 10:15. Nurse pass for J.R...."
                   rows={2} style={{ ...inp(), resize: "vertical", lineHeight: 1.5 }} />
                 <CharCount current={emergencyInfo.length} max={LIMITS.emergency} />
               </div>
