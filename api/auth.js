@@ -1,5 +1,5 @@
 // Lightweight password validation endpoint
-// © 2025 4THDMC | EVOLVE LLC. All Rights Reserved.
+// © 2026 4THDMC | EVOLVE LLC. All Rights Reserved.
 //
 // Used by the password gate to validate the password BEFORE unlocking.
 // Returns 200 if correct, 401 if wrong.
